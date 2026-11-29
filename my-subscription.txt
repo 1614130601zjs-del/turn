@@ -1725,3 +1725,4 @@ ovo.miumiumiu.cc.cd:443#未知 链式TURN代理$turn://82.174.232.227:3478
 ovo.miumiumiu.cc.cd:443#未知 链式TURN代理$turn://84.84.38.4:3478
 ovo.miumiumiu.cc.cd:443#未知 链式TURN代理$turn://85.146.15.41:3478
 ovo.miumiumiu.cc.cd:443#未知 链式TURN代理$turn://188.89.95.123:3478
+ovo.miumiumiu.cc.cd:443#未知 链式TURN代理$turn://113.211.41.251:3478
