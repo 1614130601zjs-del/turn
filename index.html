@@ -45,7 +45,9 @@
 <p>把每次导入并转换的节点追加到同一个文件。已有节点会保留，重复行会自动跳过，订阅地址固定不变。</p>
 <label class="field" for="githubToken">GitHub Fine-grained Token（仅本次页面打开期间使用）</label>
 <input id="githubToken" type="password" autocomplete="off" placeholder="粘贴有 turn 仓库 Contents 读写权限的 Token">
-<p class="hint">创建 Token 时只选择仓库 1614130601zjs-del/turn，并授予 Contents：Read and write。不要把 Token 发给任何人，也不要提交到仓库。</p>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text)"><input id="rememberToken" type="checkbox" style="width:17px;height:17px;accent-color:#c7dcff">记住此设备</label><button id="clearSavedToken" type="button" style="min-height:34px;padding:6px 10px;font-size:12px">清除已保存 Token</button></div>
+<p class="hint">勾选后会将 Token 保存在此浏览器本地，下次打开网页自动填入。仅建议在自己的设备上使用；不要在公共设备勾选，也不要把 Token 发给任何人或提交到仓库。</p>
+<p class="hint">创建 Token 时只选择仓库 1614130601zjs-del/turn，并授予 Contents：Read and write。</p>
 <label class="field" for="mySubscription">你的固定订阅地址</label>
 <input id="mySubscription" type="text" readonly value="https://raw.githubusercontent.com/1614130601zjs-del/turn/main/my-subscription.txt">
 <div class="actions"><button id="appendMySub" class="primary">追加当前转换结果</button><button id="copyMySub">复制我的订阅链接</button></div>
@@ -119,6 +121,11 @@ $("normal").onclick=()=>convert(true);$("all").onclick=()=>convert(false);
 $("copySub").onclick=async()=>{try{await navigator.clipboard.writeText($("subscription").value);say("已复制订阅链接。","ok");}catch(e){$("subscription").select();say("请长按订阅地址手动复制。","err");}};
 $("openSub").onclick=()=>window.open($("subscription").value,"_blank","noopener");
 $("copyMySub").onclick=async()=>{try{await navigator.clipboard.writeText($("mySubscription").value);$("mySubStatus").textContent="已复制个人订阅链接。";}catch(e){$("mySubscription").select();$("mySubStatus").textContent="请长按地址手动复制。";}};
+const TOKEN_STORAGE_KEY="turn_github_token";
+try{const savedToken=localStorage.getItem(TOKEN_STORAGE_KEY);if(savedToken){$("githubToken").value=savedToken;$("rememberToken").checked=true;$("mySubStatus").textContent="已从此设备载入保存的 GitHub Token。";}}catch(e){$("mySubStatus").textContent="此浏览器不允许本地保存 Token；仍可临时粘贴使用。";}
+$("githubToken").addEventListener("input",()=>{if($("rememberToken").checked){try{const value=$("githubToken").value.trim();if(value)localStorage.setItem(TOKEN_STORAGE_KEY,value);else localStorage.removeItem(TOKEN_STORAGE_KEY);}catch(e){$("mySubStatus").textContent="无法保存到浏览器本地，请检查浏览器存储设置。";}}});
+$("rememberToken").addEventListener("change",()=>{try{if($("rememberToken").checked){const value=$("githubToken").value.trim();if(value)localStorage.setItem(TOKEN_STORAGE_KEY,value);$("mySubStatus").textContent=value?"已在此设备保存 Token。":"已开启记住此设备；输入 Token 后会自动保存。";}else{localStorage.removeItem(TOKEN_STORAGE_KEY);$("mySubStatus").textContent="已关闭记住此设备，并清除了本地保存的 Token。";}}catch(e){$("rememberToken").checked=false;$("mySubStatus").textContent="浏览器不允许本地保存 Token，请使用临时授权。";}});
+$("clearSavedToken").onclick=()=>{try{localStorage.removeItem(TOKEN_STORAGE_KEY);}catch(e){}$("githubToken").value="";$("rememberToken").checked=false;$("mySubStatus").textContent="已清除本设备保存的 Token。";};
 function encodeBase64Utf8(value){const bytes=new TextEncoder().encode(value);let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);}
 function decodeBase64Utf8(value){const binary=atob(value.replace(/\s/g,""));const bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes);}
 $("appendMySub").onclick=async()=>{
